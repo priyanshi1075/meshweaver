@@ -22,7 +22,7 @@ Distributed task queues like Celery need heavy central infrastructure. For edge 
 |---|---|---|---|
 | 1 | Base asyncio UDP mesh: two instances ping each other | Task serialization with cloudpickle | Done |
 | 2 | Kademlia-style DHT for joining and finding peers | Gossip protocol (CPU/RAM every 5 s) | Done |
-| Mid-project | Network audit: 10 local nodes discover each other | Serialization check with a math function | Planned |
+| Mid-project | Network audit: 10 local nodes discover each other | Serialization check with a math function | Done |
 | 3 | Route tasks to the lowest-CPU node | Heartbeat monitor and task re-routing | Planned |
 | 4 | Signed messages and TLS | Live `rich` CLI dashboard | Planned |
 | Final | Decentralized mesh that survives node dropouts | Lightweight deployable package | Planned |
@@ -32,14 +32,20 @@ Distributed task queues like Celery need heavy central infrastructure. For edge 
 ```
 meshweaver/
 ├── week1/
-│   ├── ping.py        # two nodes ping each other over UDP (asyncio)
-│   └── task.py        # send a function with cloudpickle and run it remotely
+│   ├── ping.py                  # two nodes ping each other over UDP (asyncio)
+│   └── task.py                  # send a function with cloudpickle and run it remotely
 ├── week2/
-│   ├── dht.py         # Kademlia-style peer discovery (XOR distance)
-│   ├── gossip.py      # nodes share CPU/RAM load every 5 seconds
-│   └── run_node.py    # starts one mesh node
+│   ├── dht.py                   # Kademlia-style peer discovery (XOR distance)
+│   ├── gossip.py                # nodes share CPU/RAM load every 5 seconds
+│   └── run_node.py              # starts one mesh node
+├── midproject/
+│   ├── mesh_node.py             # full node: discovery + gossip + task server
+│   ├── taskio.py                # send a function to a peer and get the result back
+│   ├── audit.py                 # proof 1: 10 nodes discover each other
+│   └── serialization_check.py   # proof 2: run an ML function on another node
 ├── requirements.txt
 └── README.md
+
 ```
 
 More modules ( `heartbeat.py`, `scheduler.py`, `executor.py`, `security.py`, `dashboard.py`) are added as each week is completed.
@@ -100,6 +106,24 @@ Add `--interval 2` to see gossip updates faster. After about 10 seconds, each no
 
 - **DHT discovery:** a new node contacts only its bootstrap node and sends `FIND_NODE`. The reply lists the peers closest to it by XOR distance. The node pings those peers and asks them the same question, until it knows most of the mesh. No peer list is hardcoded.
 - **Gossip:** every 5 seconds each node measures its own CPU and RAM and sends them, plus a sample of known peers, to 3 random neighbours.
+
+### Mid-project review: the two proofs
+
+**Proof 1, network audit.** Starts 10 separate node processes. Only the bootstrap port is given to the others, and the script checks that every node found all 9 others.
+
+```bash
+python midproject/audit.py
+```
+
+Expected result: every node shows `9/9` peers found, then `PASS`.
+
+**Proof 2, serialization check.** Starts 4 peer nodes and a client node. The client finds a peer through the DHT and sends it a pure-Python machine learning function (gradient descent) that only exists in the client's script. The result is compared with a local run.
+
+```bash
+python midproject/serialization_check.py
+```
+
+Expected result: the remote and local answers are identical, the function ran in a different process, and the output ends in `PASS`.
 
 
 ## Security notes
