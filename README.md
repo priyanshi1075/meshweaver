@@ -55,7 +55,24 @@ meshweaver/
 
 ```
 
-More modules ( `heartbeat.py`, `scheduler.py`, `executor.py`, `security.py`, `dashboard.py`) are added as each week is completed.
+More modules ( `executor.py`, `security.py`, `dashboard.py`) are added as each week is completed.
+
+Design overview
+ 
+   Node A <---- UDP (heartbeat + gossip) ----> Node B
+     |
+     +---- TCP (length-prefixed JSON, cloudpickle payload) ----> Node B
+     |
+   _route() -> pick lowest score -> run remotely -> DONE
+                    |
+        node dies / heartbeat lost
+                    |
+                    v
+           FAILED -> re-route
+ 
+   Task states:
+       PENDING -> RUNNING -> DONE
+       RUNNING -> FAILED -> PENDING -> RUNNING ...
 
 ## Installation
 
@@ -132,6 +149,40 @@ python midproject/serialization_check.py
 
 Expected result: the remote and local answers are identical, the function ran in a different process, and the output ends in `PASS`.
 
+### Usage -week3
+ 
+   import asyncio
+   from meshweaver import Node
+ 
+   def square(x):
+       return x * x
+ 
+   async def main():
+       node = Node("127.0.0.1", 9101, seeds=[("127.0.0.1", 9102)])
+       await node.start()
+       await asyncio.sleep(3)              # let the mesh form
+       print(await node.run(square, 7))    # 49, runs on the least-loaded node
+       print(node.mesh_view())             # table of nodes, state, CPU, RAM
+ 
+   asyncio.run(main())
+ 
+   Run a live mesh in separate terminals:
+ 
+   python run_node.py 9101
+   python run_node.py 9102 9101      (port, then a seed node's port)
+   python run_node.py 9103 9101
+ 
+ 
+Configuration
+ 
+   gossip_interval   5.0 s    How often load and peer lists are gossiped to 3 random neighbours
+   hb_interval       1.0 s    Heartbeat period
+   hb_timeout        3.5 s    Silence after which a peer is declared dead
+   max_attempts      4        Re-route attempts per task
+   exec_timeout      300 s    Maximum wait for a task result
+   load_fn           psutil   Function returning (cpu, ram); override for testing
+ 
+ 
 
 ## Security notes
 
