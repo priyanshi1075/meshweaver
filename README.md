@@ -23,7 +23,7 @@ Distributed task queues like Celery need heavy central infrastructure. For edge 
 | 1 | Base asyncio UDP mesh: two instances ping each other | Task serialization with cloudpickle | Done |
 | 2 | Kademlia-style DHT for joining and finding peers | Gossip protocol (CPU/RAM every 5 s) | Done |
 | Mid-project | Network audit: 10 local nodes discover each other | Serialization check with a math function | Done |
-| 3 | Route tasks to the lowest-CPU node | Heartbeat monitor and task re-routing | Planned |
+| 3 | Route tasks to the lowest-CPU node | Heartbeat monitor and task re-routing | Done |
 | 4 | Signed messages and TLS | Live `rich` CLI dashboard | Planned |
 | Final | Decentralized mesh that survives node dropouts | Lightweight deployable package | Planned |
 
@@ -43,6 +43,13 @@ meshweaver/
 │   ├── taskio.py                # send a function to a peer and get the result back
 │   ├── audit.py                 # proof 1: 10 nodes discover each other
 │   └── serialization_check.py   # proof 2: run an ML function on another node
+|──week3/
+|  |──__init__.py
+|  |──metrics.py     local CPU/RAM readings
+|  |──router.py      lowest-load routing
+|  |──node.py        mesh node: heartbeat, gossip, task transfer, fault handling
+|  |──demo_week3.py    acceptance tests
+|  |──run_node.py      run one node per terminal (live mesh)
 ├── requirements.txt
 └── README.md
 
