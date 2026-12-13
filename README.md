@@ -24,7 +24,7 @@ Distributed task queues like Celery need heavy central infrastructure. For edge 
 | 2 | Kademlia-style DHT for joining and finding peers | Gossip protocol (CPU/RAM every 5 s) | Done |
 | Mid-project | Network audit: 10 local nodes discover each other | Serialization check with a math function | Done |
 | 3 | Route tasks to the lowest-CPU node | Heartbeat monitor and task re-routing | Done |
-| 4 | Signed messages and TLS | Live `rich` CLI dashboard | Planned |
+| 4 | Signed messages and TLS | Live `rich` CLI dashboard | Done |
 | Final | Decentralized mesh that survives node dropouts | Lightweight deployable package | Planned |
 
 ## Project structure
@@ -50,6 +50,14 @@ meshweaver/
 |  |──node.py        mesh node: heartbeat, gossip, task transfer, fault handling
 |  |──demo_week3.py    acceptance tests
 |  |──run_node.py      run one node per terminal (live mesh)
+|──week4/
+|  |──certs/               # Generated CA and node TLS certificates/keys
+|  |──make_certs.py        # Script to generate local CA and peer certificates
+|  |──security.py          # mTLS context setup, request signing, verification, and nonce checks
+|  ├── secure_mesh.py       # Secured P2P networking and request validation layer
+|  ├── mesh_scheduler.py    # Load-aware task scheduler with heartbeat failover over mTLS
+|  ├── dashboard.py         # Real-time CLI mesh & task monitor built with rich
+|  └── demo_week4.py        # Automated end-to-end security & verification suite (8/8 checks)
 ├── requirements.txt
 └── README.md
 
