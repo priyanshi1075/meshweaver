@@ -15,7 +15,12 @@ Distributed task queues like Celery need heavy central infrastructure. For edge 
 - **Fault tolerance:** heartbeat monitoring detects dead nodes and re-routes their tasks.
 - **Security:** signed messages (HMAC) and optional TLS.
 - **Live dashboard:** a `rich` CLI view of mesh topology and task execution.
-
+- **Mutual TLS (mTLS) Transport (security.py, secure_mesh.py):* Encrypted all peer-to-peer node communication using TLS/SSL with  certificate-based authentication. Plaintext TCP connections, missing client certificates, and certificates signed by untrusted/rogue CAs are automatically refused.
+- **Cryptographic Task Signing & Replay Protection (security.py):* All task execution requests require valid cryptographic signatures from authorized senders before deserialization or execution. Includes nonce tracking to reject replayed packets, target-node validation, and sender allow-list enforcement.
+- **Certificate Generation Utility (make_certs.py, certs/):* Automated local CA and per-node certificate/key generation for zero-dependency edge deployment and local testing.
+- **Secured Task Scheduling & Failover (mesh_scheduler.py):* Integrated lowest-CPU task routing and heartbeat failure recovery over authenticated, encrypted peer channels.
+- **Live Terminal Dashboard (dashboard.py):* Built a real-time CLI dashboard using rich displaying live mesh topology, node health/load metrics, and task execution states (queued, running, completed, failed/re-routed).
+  
 ## Progress
 
 | Week | Distributed networking | Task execution and reliability | Status |
